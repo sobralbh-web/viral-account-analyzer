@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viral Account Analyzer</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Inicio">
+        <span class="brand-mark">V</span>
+        <span>Viral Lab</span>
+      </a>
+      <nav>
+        <button class="nav-item active" data-view="dashboard">Visao geral</button>
+        <button class="nav-item" data-view="accounts">Contas</button>
+        <button class="nav-item" data-view="videos">Videos virais</button>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ANALISE DE PERFORMANCE</p>
+          <h1 id="page-title">Visao geral</h1>
+        </div>
+        <button class="primary" id="add-account">Adicionar conta</button>
+      </header>
+
+      <section id="dashboard-view" class="view">
+        <div class="metrics" id="metrics"></div>
+        <div class="grid">
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">ULTIMOS 7 DIAS</p>
+                <h2>Crescimento de visualizacoes</h2>
+              </div>
+              <span class="status">Ao vivo</span>
+            </div>
+            <div class="chart" id="growth-chart"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">DESTAQUES</p>
+                <h2>Top videos</h2>
+              </div>
+            </div>
+            <div id="top-videos"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="accounts-view" class="view hidden">
+        <article class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Conta</th><th>Plataforma</th><th>Seguidores</th><th>Engajamento</th><th>Status</th></tr></thead>
+              <tbody id="accounts-table"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="videos-view" class="view hidden">
+        <div class="toolbar">
+          <label>Plataforma
+            <select id="platform-filter"><option value="all">Todas</option><option>TikTok</option><option>Instagram</option><option>YouTube</option></select>
+          </label>
+        </div>
+        <article class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Video</th><th>Conta</th><th>Views</th><th>Engajamento</th><th>Pontuacao viral</th></tr></thead>
+              <tbody id="videos-table"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <dialog id="account-dialog">
+      <form id="account-form" method="dialog">
+        <h2>Adicionar conta</h2>
+        <label>Nome da conta<input name="name" required placeholder="@canal"></label>
+        <label>Plataforma<select name="platform"><option>TikTok</option><option>Instagram</option><option>YouTube</option></select></label>
+        <label>Seguidores<input name="followers" type="number" min="0" value="1000"></label>
+        <div class="dialog-actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Adicionar</button></div>
+      </form>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
