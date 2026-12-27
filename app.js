@@ -88,6 +88,7 @@ document.querySelector("#platform-filter").addEventListener("change", renderVide
 
 const scheduleDialog = document.querySelector("#schedule-dialog");
 const scheduleForm = document.querySelector("#schedule-form");
+let optimization = null;
 
 function scheduleAccountOptions() {
   document.querySelector("#schedule-account").innerHTML = storedAccounts.map(account =>
@@ -225,10 +226,57 @@ scheduleForm.addEventListener("submit", async event => {
     account: data.get("account"),
     platform: data.get("platform"),
     scheduledAt: new Date(data.get("scheduledAt")).toISOString(),
-    caption: data.get("caption").trim()
+    caption: data.get("caption").trim(),
+    hook: data.get("hook")?.trim() || "",
+    script: data.get("script")?.trim() || "",
+    viralScore: optimization?.viralScore || null
   });
   scheduleDialog.close();
   scheduleForm.reset();
+  optimization = null;
+  document.querySelector("#viral-optimizer").classList.add("hidden");
+});
+
+document.querySelector("#optimize-post").addEventListener("click", async () => {
+  const data = new FormData(scheduleForm);
+  const input = {
+    title: data.get("title").trim(),
+    platform: data.get("platform"),
+    caption: data.get("caption").trim()
+  };
+  if (!input.title) {
+    scheduleForm.elements.title.focus();
+    return;
+  }
+
+  const button = document.querySelector("#optimize-post");
+  button.disabled = true;
+  button.textContent = "Otimizando...";
+  try {
+    const response = await fetch("/api/content/optimize", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify(input)
+    });
+    if (!response.ok) throw new Error("Falha na otimizacao");
+    optimization = await response.json();
+    document.querySelector("#viral-score").textContent = `${optimization.viralScore}/100`;
+    document.querySelector("#optimized-hook").value = optimization.hook;
+    document.querySelector("#optimized-script").value = optimization.script;
+    document.querySelector("#caption-variants").innerHTML = optimization.variants.map((variant,index) =>
+      `<option value="${index}">${variant.label}</option>`
+    ).join("");
+    scheduleForm.elements.caption.value = optimization.variants[0].caption;
+    document.querySelector("#viral-optimizer").classList.remove("hidden");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Otimizar para viralizar";
+  }
+});
+
+document.querySelector("#caption-variants").addEventListener("change", event => {
+  if (!optimization) return;
+  scheduleForm.elements.caption.value = optimization.variants[Number(event.target.value)].caption;
 });
 
 renderMetrics(); renderChart(); renderTopVideos(); renderAccounts(); renderVideos(); scheduleAccountOptions(); loadSchedules();

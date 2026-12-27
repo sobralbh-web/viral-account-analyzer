@@ -39,5 +39,9 @@ dialog { border:1px solid var(--line);border-radius:8px;background:var(--panel);
 .schedule-item { border-bottom:1px solid var(--line);padding:12px 0; } .schedule-item:last-child { border:0; } .schedule-meta { color:var(--muted);font-size:11px;margin:4px 0; } .schedule-actions { display:flex;align-items:center;justify-content:space-between; } .delete-schedule { border:0;background:transparent;color:#f85149;cursor:pointer;font-size:11px; }
 .scheduled-status { color:#d29922; } .published-status { color:var(--green); } .draft-status { color:var(--muted); }
 textarea { width:100%;resize:vertical;background:#0d1117;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px;font:inherit; }
+.secondary { border:1px solid var(--line);border-radius:6px;background:#21262d;color:var(--text);padding:9px 12px;cursor:pointer;font-weight:600; }
+.optimizer { border:1px solid var(--line);border-radius:6px;padding:12px;background:#0d1117;display:grid;gap:12px; }
+.optimizer-score { display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px; }
+.optimizer-score strong { color:var(--green);font-size:22px; }
 @media (max-width:900px) { body { grid-template-columns:1fr; } .sidebar { position:sticky;top:0;z-index:2;display:flex;align-items:center;border-right:0;border-bottom:1px solid var(--line); } .sidebar nav { display:flex;margin-left:auto; } .brand { padding:0; } .metrics { grid-template-columns:repeat(2,1fr); } .grid { grid-template-columns:1fr; } }
 @media (max-width:900px) { .calendar-layout { grid-template-columns:1fr; } .calendar-day { min-height:68px; } .agenda-panel { min-height:180px; } }

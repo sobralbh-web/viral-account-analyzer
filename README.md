@@ -19,5 +19,6 @@ Acesse `http://localhost:3000`.
 - Interface inspirada no tema escuro do GitHub
 - Calendario mensal e agenda de publicacoes
 - API local para criar, listar e excluir agendamentos
+- Otimizacao local de titulo, gancho, legenda, hashtags e roteiro curto
 
 Os dados atuais sao demonstrativos. A integracao com APIs oficiais de TikTok, Instagram e YouTube deve usar credenciais fornecidas pelo usuario e respeitar os limites e politicas de cada plataforma.

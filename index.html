@@ -130,6 +130,15 @@
         <label>Plataforma<select name="platform"><option>TikTok</option><option>Instagram</option><option>YouTube</option></select></label>
         <label>Data e hora<input name="scheduledAt" type="datetime-local" required></label>
         <label>Legenda<textarea name="caption" rows="4" placeholder="Escreva a legenda da postagem"></textarea></label>
+        <button type="button" class="secondary" id="optimize-post">Otimizar para viralizar</button>
+        <section id="viral-optimizer" class="optimizer hidden">
+          <div class="optimizer-score"><span>Pontuacao viral</span><strong id="viral-score">--</strong></div>
+          <label>Gancho recomendado<input name="hook" id="optimized-hook" readonly></label>
+          <label>Variacoes
+            <select id="caption-variants"></select>
+          </label>
+          <label>Roteiro curto<textarea name="script" id="optimized-script" rows="5" readonly></textarea></label>
+        </section>
         <div class="dialog-actions"><button type="button" id="cancel-schedule">Cancelar</button><button class="primary" type="submit">Agendar</button></div>
       </form>
     </dialog>

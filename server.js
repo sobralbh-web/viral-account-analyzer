@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isValidSchedule } from "./scheduling.js";
+import { optimizePost } from "./content.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 3000);
@@ -42,6 +43,22 @@ setInterval(() => updateDueSchedules().catch(() => {}), 30000);
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host}`);
   response.setHeader("Content-Type", "application/json");
+
+  if (url.pathname === "/api/content/optimize" && request.method === "POST") {
+    try {
+      const input = await readJson(request);
+      if (!input.title || !input.platform) {
+        response.statusCode = 400;
+        response.end(JSON.stringify({ error: "Titulo e plataforma sao obrigatorios" }));
+        return;
+      }
+      response.end(JSON.stringify(optimizePost(input)));
+    } catch {
+      response.statusCode = 400;
+      response.end(JSON.stringify({ error: "Nao foi possivel otimizar a postagem" }));
+    }
+    return;
+  }
 
   if (url.pathname === "/api/schedules") {
     if (request.method === "GET") {
