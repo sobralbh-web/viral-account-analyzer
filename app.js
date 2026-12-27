@@ -2,6 +2,9 @@ import { accounts, videos, growth } from "./data.js";
 
 const formatCompact = new Intl.NumberFormat("pt-BR", { notation:"compact", maximumFractionDigits:1 });
 let storedAccounts = loadAccounts();
+let schedules = [];
+let calendarDate = new Date();
+calendarDate.setDate(1);
 
 function loadAccounts() {
   try { return JSON.parse(localStorage.getItem("accounts")) || [...accounts]; } catch { return [...accounts]; }
@@ -57,10 +60,15 @@ document.querySelectorAll(".nav-item").forEach(button => button.addEventListener
   document.querySelectorAll(".view").forEach(view => view.classList.add("hidden"));
   document.querySelector(`#${button.dataset.view}-view`).classList.remove("hidden");
   document.querySelector("#page-title").textContent = button.textContent;
+  document.querySelector("#add-account").textContent =
+    button.dataset.view === "calendar" ? "Novo agendamento" : "Adicionar conta";
 }));
 
 const dialog = document.querySelector("#account-dialog");
-document.querySelector("#add-account").addEventListener("click", () => dialog.showModal());
+document.querySelector("#add-account").addEventListener("click", () => {
+  if (document.querySelector("#calendar-view").classList.contains("hidden")) dialog.showModal();
+  else openScheduleDialog(new Date());
+});
 document.querySelector("#account-form").addEventListener("submit", event => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
@@ -78,4 +86,149 @@ document.querySelector("#account-form").addEventListener("submit", event => {
 });
 document.querySelector("#platform-filter").addEventListener("change", renderVideos);
 
-renderMetrics(); renderChart(); renderTopVideos(); renderAccounts(); renderVideos();
+const scheduleDialog = document.querySelector("#schedule-dialog");
+const scheduleForm = document.querySelector("#schedule-form");
+
+function scheduleAccountOptions() {
+  document.querySelector("#schedule-account").innerHTML = storedAccounts.map(account =>
+    `<option value="${account.name}">@${account.name}</option>`
+  ).join("");
+}
+
+async function loadSchedules() {
+  try {
+    const response = await fetch("/api/schedules");
+    if (!response.ok) throw new Error("Falha ao carregar agenda");
+    schedules = await response.json();
+  } catch {
+    try { schedules = JSON.parse(localStorage.getItem("schedules")) || []; }
+    catch { schedules = []; }
+  }
+  renderCalendar();
+  renderScheduleList();
+}
+
+async function persistSchedule(schedule) {
+  try {
+    const response = await fetch("/api/schedules", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(schedule)
+    });
+    if (!response.ok) throw new Error("Falha ao criar agendamento");
+  } catch {
+    schedules.push({ ...schedule, id: crypto.randomUUID(), status:"scheduled", createdAt:new Date().toISOString() });
+  }
+  localStorage.setItem("schedules", JSON.stringify(schedules));
+  await loadSchedules();
+}
+
+async function removeSchedule(id) {
+  try {
+    await fetch(`/api/schedules/${encodeURIComponent(id)}`, { method:"DELETE" });
+  } catch {}
+  schedules = schedules.filter(schedule => schedule.id !== id);
+  localStorage.setItem("schedules", JSON.stringify(schedules));
+  renderCalendar();
+  renderScheduleList();
+}
+
+function formatScheduleDate(value) {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"
+  }).format(new Date(value));
+}
+
+function renderCalendar() {
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+  document.querySelector("#calendar-title").textContent =
+    new Intl.DateTimeFormat("pt-BR", { month:"long", year:"numeric" }).format(calendarDate);
+
+  const grid = document.querySelector("#calendar-grid");
+  grid.replaceChildren();
+  const firstDay = new Date(year, month, 1);
+  const start = new Date(year, month, 1 - firstDay.getDay());
+  const today = new Date();
+
+  for (let index = 0; index < 42; index++) {
+    const day = new Date(start);
+    day.setDate(start.getDate() + index);
+    const outside = day.getMonth() !== month;
+    const isToday = day.toDateString() === today.toDateString();
+    const cell = document.createElement("div");
+    cell.className = `calendar-day${outside ? " outside" : ""}${isToday ? " today" : ""}`;
+    cell.innerHTML = `<span class="day-number">${day.getDate()}</span>`;
+
+    const dayStart = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+    schedules.filter(schedule => {
+      const scheduled = new Date(schedule.scheduledAt);
+      return scheduled.getFullYear() === day.getFullYear()
+        && scheduled.getMonth() === day.getMonth()
+        && scheduled.getDate() === day.getDate();
+    }).forEach(schedule => {
+      const event = document.createElement("span");
+      event.className = "calendar-event";
+      event.textContent = `${new Date(schedule.scheduledAt).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})} ${schedule.title}`;
+      cell.append(event);
+    });
+    cell.addEventListener("click", () => openScheduleDialog(day));
+    void dayStart;
+    grid.append(cell);
+  }
+}
+
+function renderScheduleList() {
+  const upcoming = [...schedules]
+    .sort((a,b) => new Date(a.scheduledAt)-new Date(b.scheduledAt));
+  const list = document.querySelector("#schedule-list");
+  if (!upcoming.length) {
+    list.innerHTML = `<p class="video-meta">Nenhum agendamento criado.</p>`;
+    return;
+  }
+  list.innerHTML = upcoming.map(schedule => {
+    const statusClass = `${schedule.status}-status`;
+    const statusLabel = { scheduled:"Agendado", published:"Publicado", draft:"Rascunho" }[schedule.status] || schedule.status;
+    return `<div class="schedule-item">
+      <div class="video-name">${schedule.title}</div>
+      <div class="schedule-meta">@${schedule.account} · ${schedule.platform}</div>
+      <div class="schedule-meta">${formatScheduleDate(schedule.scheduledAt)}</div>
+      <div class="schedule-actions"><span class="${statusClass}">${statusLabel}</span><button class="delete-schedule" data-id="${schedule.id}">Excluir</button></div>
+    </div>`;
+  }).join("");
+  list.querySelectorAll(".delete-schedule").forEach(button => button.addEventListener("click", () => removeSchedule(button.dataset.id)));
+}
+
+function openScheduleDialog(day) {
+  scheduleAccountOptions();
+  const date = day || new Date();
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  scheduleForm.elements.scheduledAt.value = date.toISOString().slice(0,16);
+  scheduleDialog.showModal();
+}
+
+document.querySelector("#new-schedule").addEventListener("click", () => openScheduleDialog(new Date()));
+document.querySelector("#cancel-schedule").addEventListener("click", () => scheduleDialog.close());
+document.querySelector("#previous-month").addEventListener("click", () => {
+  calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth()-1, 1);
+  renderCalendar();
+});
+document.querySelector("#next-month").addEventListener("click", () => {
+  calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth()+1, 1);
+  renderCalendar();
+});
+scheduleForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const data = new FormData(scheduleForm);
+  await persistSchedule({
+    title: data.get("title").trim(),
+    account: data.get("account"),
+    platform: data.get("platform"),
+    scheduledAt: new Date(data.get("scheduledAt")).toISOString(),
+    caption: data.get("caption").trim()
+  });
+  scheduleDialog.close();
+  scheduleForm.reset();
+});
+
+renderMetrics(); renderChart(); renderTopVideos(); renderAccounts(); renderVideos(); scheduleAccountOptions(); loadSchedules();

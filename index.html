@@ -16,6 +16,7 @@
         <button class="nav-item active" data-view="dashboard">Visao geral</button>
         <button class="nav-item" data-view="accounts">Contas</button>
         <button class="nav-item" data-view="videos">Videos virais</button>
+        <button class="nav-item" data-view="calendar">Calendario</button>
       </nav>
     </aside>
 
@@ -79,6 +80,37 @@
           </div>
         </article>
       </section>
+
+      <section id="calendar-view" class="view hidden">
+        <div class="calendar-layout">
+          <article class="panel calendar-panel">
+            <div class="panel-header calendar-header">
+              <div>
+                <p class="eyebrow">PLANEJAMENTO</p>
+                <h2 id="calendar-title"></h2>
+              </div>
+              <div class="calendar-controls">
+                <button class="icon-button" id="previous-month" aria-label="Mes anterior">&larr;</button>
+                <button class="icon-button" id="next-month" aria-label="Proximo mes">&rarr;</button>
+                <button class="primary" id="new-schedule">Novo agendamento</button>
+              </div>
+            </div>
+            <div class="weekday-row">
+              <span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SAB</span>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+          </article>
+          <article class="panel agenda-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">PROXIMAS PUBLICACOES</p>
+                <h2>Agenda</h2>
+              </div>
+            </div>
+            <div id="schedule-list"></div>
+          </article>
+        </div>
+      </section>
     </main>
 
     <dialog id="account-dialog">
@@ -88,6 +120,17 @@
         <label>Plataforma<select name="platform"><option>TikTok</option><option>Instagram</option><option>YouTube</option></select></label>
         <label>Seguidores<input name="followers" type="number" min="0" value="1000"></label>
         <div class="dialog-actions"><button value="cancel">Cancelar</button><button class="primary" value="default">Adicionar</button></div>
+      </form>
+    </dialog>
+    <dialog id="schedule-dialog">
+      <form id="schedule-form">
+        <h2>Agendar postagem</h2>
+        <label>Titulo da postagem<input name="title" required placeholder="Ex.: Tutorial de lancamento"></label>
+        <label>Conta<select name="account" id="schedule-account"></select></label>
+        <label>Plataforma<select name="platform"><option>TikTok</option><option>Instagram</option><option>YouTube</option></select></label>
+        <label>Data e hora<input name="scheduledAt" type="datetime-local" required></label>
+        <label>Legenda<textarea name="caption" rows="4" placeholder="Escreva a legenda da postagem"></textarea></label>
+        <div class="dialog-actions"><button type="button" id="cancel-schedule">Cancelar</button><button class="primary" type="submit">Agendar</button></div>
       </form>
     </dialog>
     <script type="module" src="./app.js"></script>
